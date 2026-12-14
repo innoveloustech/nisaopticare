@@ -210,30 +210,44 @@ def product(request, pk):
     })
 
 def product_tryon(request, pk):
-    product = get_object_or_404(Product, id=pk, enable_tryon=True)
-    return render(request, "product_tryon.html", {"product": product})
+    try:
+        product = get_object_or_404(Product, id=pk, enable_tryon=True)
+        return render(request, "product_tryon.html", {"product": product})
+    except Exception as e:
+        print("TRYON ERROR:", e)
+        return redirect('home')
 
 
 
 def home(request):
-	products = Product.objects.all()
-	best_sellers = Product.objects.filter(is_best_seller=True)[:6]
-	# reviews = Review.objects.select_related('product', 'user').order_by('-created_at')[:10]
-	reviews = Review.objects.select_related('product', 'user') \
-                            .filter(rating__gte=3) \
-                            .order_by('-created_at')[:9]
-	banners = Banner.objects.filter(active=True).order_by('-created_at')
-	brands = Brand.objects.all()
-	blogs = Blog.objects.filter(is_active=True)
+    try:
+        products = Product.objects.all()
+        best_sellers = Product.objects.filter(is_best_seller=True)[:6]
+        reviews = Review.objects.select_related('product', 'user') \
+                                .filter(rating__gte=3) \
+                                .order_by('-created_at')[:9]
+        banners = Banner.objects.filter(active=True).order_by('-created_at')
+        brands = Brand.objects.all()
+        blogs = Blog.objects.filter(is_active=True)
 
-	return render(request, 'home.html', {
-		'products':products, 
-		'best_sellers':best_sellers,
-		'brands': brands,
-		'blogs': blogs,
-		'reviews': reviews,
-		'banners': banners,
-		})
+        return render(request, 'home.html', {
+            'products': products,
+            'best_sellers': best_sellers,
+            'brands': brands,
+            'blogs': blogs,
+            'reviews': reviews,
+            'banners': banners,
+        })
+    except Exception as e:
+        print("HOME PAGE ERROR:", e)
+        return render(request, 'home.html', {
+            'products': [],
+            'best_sellers': [],
+            'brands': [],
+            'blogs': [],
+            'reviews': [],
+            'banners': [],
+        })
 
 
 
